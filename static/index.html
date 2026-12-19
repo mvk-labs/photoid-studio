@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhotoID Studio — Ücretsiz Biyometrik Fotoğraf Stüdyosu</title>
+  <link rel="icon" type="image/png" href="/static/logo.png" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><img src="/static/logo.png" alt="PhotoID Studio" style="width:100%;height:100%;border-radius:10px;display:block" /></div>
+      <div>
+        <h1>PhotoID Studio</h1>
+        <span class="subtitle">Ücretsiz Biyometrik &amp; Vesikalık Stüdyosu</span>
+      </div>
+    </div>
+
+    <div class="privacy-pill" id="privacyPill" title="Tüm işlemler kendi bilgisayarınızda yapılır">
+      <span>🔒</span>
+      <span>%100 Yerel &amp; Ücretsiz • Filigransız</span>
+      <span id="hardwareBadge" style="opacity:0.9"></span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnModeCamera" class="btn btn-secondary">📷 Kamera</button>
+      <label for="fileInput" class="btn btn-secondary file-label" title="Fotoğraf veya .photoid projesi açın">📁 Yükle / Aç</label>
+      <input id="fileInput" type="file" accept="image/*,.photoid" hidden />
+      <button id="btnSaveProject" class="btn btn-secondary" disabled title="Tüm düzenlemeleri .photoid proje dosyası olarak kaydet">💾 Proje (.photoid)</button>
+      <button id="btnQuickExport" class="btn btn-primary" disabled>⬇️ Tekli İndir</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- SOL PANEL: KAYNAK, ŞABLON VE KONUM -->
+    <aside class="panel panel-left">
+      <section class="card">
+        <h2 class="card-title">1. Belge &amp; Ölçü Şablonu</h2>
+        <div class="form-group">
+          <label for="presetSelect">Standart Seçin</label>
+          <select id="presetSelect">
+            <option value="tr_bio">Türkiye Biyometrik (50 × 60 mm)</option>
+            <option value="tr_vesikalik">Türkiye Vesikalık (45 × 60 mm)</option>
+            <option value="eu_schengen">Schengen / AB Pasaport (35 × 45 mm)</option>
+            <option value="us_visa">ABD Vize / Green Card (51 × 51 mm)</option>
+            <option value="uk_passport">İngiltere Pasaport (35 × 45 mm)</option>
+            <option value="custom">Özel Ölçü (mm)</option>
+          </select>
+        </div>
+
+        <div id="customSizeRow" class="two-col hidden">
+          <div class="form-group">
+            <label for="customWidth">Genişlik (mm)</label>
+            <input id="customWidth" type="number" min="15" max="150" value="50" />
+          </div>
+          <div class="form-group">
+            <label for="customHeight">Yükseklik (mm)</label>
+            <input id="customHeight" type="number" min="15" max="150" value="60" />
+          </div>
+        </div>
+
+        <div id="presetSpecs" class="spec-box">
+          <div><strong>Boyut:</strong> 50 × 60 mm (1181 × 1417 px @ 600 DPI)</div>
+          <div><strong>Baş Oranı:</strong> %55 – %68 • <strong>Fon:</strong> Düz Beyaz</div>
+        </div>
+
+        <button id="btnOneClickTR" class="btn btn-accent full-width" disabled title="50×60 mm seçer, yüzü hizalar, arka planı siler ve baskıya hazırlar">
+          🇹🇷 Türkiye İçin Tek Tıkla Hazırla
+        </button>
+      </section>
+
+      <section class="card" id="cameraControlsCard">
+        <h2 class="card-title">2. Kamera Ayarları</h2>
+        <div class="form-group">
+          <label for="cameraSelect">Kamera Seçimi</label>
+          <select id="cameraSelect">
+            <option value="">Varsayılan Kamera</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="chkMirror" checked />
+            <span>Ayna Modu (Önizleme)</span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="chkTimer" checked />
+            <span>3 Saniye Zamanlayıcı</span>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="btnStartCam" class="btn btn-secondary full-width">▶ Kamerayı Başlat</button>
+          <button id="btnCapture" class="btn btn-accent full-width" disabled>📸 Fotoğraf Çek</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">3. Hizalama &amp; Kırpma</h2>
+        <button id="btnAutoAlign" class="btn btn-primary full-width" disabled>
+          ✨ Otomatik Yüz Hizala
+        </button>
+
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Yakınlaştırma</span>
+            <span id="valZoom">100%</span>
+          </div>
+          <input id="sliderZoom" type="range" min="0.35" max="3.0" step="0.01" value="1" disabled />
+        </div>
+
+        <div class="slider-header-row">
+          <span>Eğim Düzeltme</span>
+          <span id="valRotate">0.0°</span>
+        </div>
+        <input id="sliderRotate" type="range" min="-15" max="15" step="0.2" value="0" disabled />
+
+        <div class="slider-header-row">
+          <span>Omuz Dengele (Hafif)</span>
+          <span id="valShoulder">0.0°</span>
+        </div>
+        <input id="sliderShoulder" type="range" min="-8" max="8" step="0.5" value="0" disabled />
+
+        <div class="toggle-row">
+          <label class="switch-label">
+            <input type="checkbox" id="chkGuides" checked />
+            <span>Biyometrik Rehber Çizgileri</span>
+          </label>
+        </div>
+
+        <button id="btnResetTransform" class="btn btn-ghost full-width" disabled>
+          Konumu Sıfırla
+        </button>
+      </section>
+    </aside>
+
+    <!-- ORTA ALAN: STÜDYO TUVALİ -->
+    <section class="stage-area">
+      <div class="stage-toolbar">
+        <div class="stage-info">
+          <span id="stageStatus">Başlamak için kamerayı açın veya bir fotoğraf yükleyin</span>
+        </div>
+        <div class="stage-tools">
+          <button id="btnUndo" class="btn btn-ghost btn-sm" disabled title="Geri Al (Ctrl+Z)">
+            ↩️ Geri Al
+          </button>
+          <button id="btnRedo" class="btn btn-ghost btn-sm" disabled title="Yinele (Ctrl+Y)">
+            ↪️ Yinele
+          </button>
+          <button id="btnToggleGuides" class="btn btn-ghost btn-sm active-tool" disabled title="Fotoğraf üzerindeki rehber çizgilerini aç/kapat">
+            📐 Çizgiler: Açık
+          </button>
+          <button id="btnCompare" class="btn btn-ghost btn-sm" disabled title="Basılı tutarak orijinal fotoğrafı görün">
+            👁️ Basılı Tut: Orijinal
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-frame" id="dropZone">
+        <!-- Boş durum -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">📸</div>
+          <h3>Fotoğrafınızı Çekin veya Yükleyin</h3>
+          <p>Web kameranızla anında çekim yapın ya da bilgisayarınızdan bir fotoğraf sürükleyip bırakın.</p>
+          <div class="empty-actions">
+            <button id="btnEmptyCam" class="btn btn-primary">📷 Kamerayı Aç</button>
+            <label for="fileInput" class="btn btn-secondary file-label">📁 Dosya Seç</label>
+          </div>
+          <small>İpucu: Düz bir duvar önünde, yüzünüze önden eşit ışık vuracak şekilde çekin.</small>
+        </div>
+
+        <!-- Canlı Kamera Görüntüsü -->
+        <div id="cameraWrapper" class="camera-wrapper hidden">
+          <video id="cameraVideo" autoplay playsinline muted></video>
+          <svg class="camera-overlay" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <mask id="headCutout">
+                <rect width="400" height="480" fill="white" />
+                <ellipse cx="200" cy="205" rx="92" ry="122" fill="black" />
+                <path d="M 65 480 C 75 365, 130 340, 200 340 C 270 340, 325 365, 335 480 Z" fill="black" />
+              </mask>
+            </defs>
+            <rect width="400" height="480" fill="rgba(10,14,22,0.48)" mask="url(#headCutout)" />
+            <ellipse cx="200" cy="205" rx="92" ry="122" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5" />
+            <line x1="80" y1="195" x2="320" y2="195" stroke="rgba(56,189,248,0.55)" stroke-width="1.5" stroke-dasharray="4 4" />
+            <line x1="50" y1="395" x2="350" y2="395" stroke="#10b981" stroke-width="2" stroke-dasharray="7 5" />
+            <text x="200" y="387" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="600">
+              Omuz Hizası (İki omzu eşit tutun)
+            </text>
+            <line x1="200" y1="50" x2="200" y2="440" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
+            <text x="200" y="28" text-anchor="middle" fill="#e2e8f0" font-size="12.5" font-weight="600">
+              Yüzü ovale ortalayın • Duvarla ~50 cm boşluk bırakın
+            </text>
+          </svg>
+          <div id="countdownBadge" class="countdown-badge hidden">3</div>
+          <div class="camera-bottom-bar">
+            <button id="btnCamSnap" class="btn btn-accent btn-lg">📸 Çek</button>
+            <button id="btnCamCancel" class="btn btn-secondary">İptal</button>
+          </div>
+        </div>
+
+        <!-- Düzenleme Canvas Alanı -->
+        <div id="editorWrapper" class="editor-wrapper hidden">
+          <div class="canvas-shell" id="canvasShell">
+            <canvas id="studioCanvas"></canvas>
+            <canvas id="guideCanvas"></canvas>
+            <canvas id="brushCursorCanvas"></canvas>
+          </div>
+          <div class="canvas-hint">
+            Fare ile sürükleyip konumlandırın • Tekerlek ile yakınlaştırın
+          </div>
+        </div>
+
+        <!-- Yükleme / İşlem Göstergesi -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <span id="loadingText">Yapay zeka arka planı temizliyor...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SAĞ PANEL: ARKA PLAN, IŞIK, KONTROL & BASKI -->
+    <aside class="panel panel-right">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabEdit">🎨 Düzenle</button>
+        <button class="tab-btn" data-tab="tabCheck">✅ Kontrol</button>
+        <button class="tab-btn" data-tab="tabPrint">🖨️ İndir</button>
+      </div>
+
+      <!-- SEKME 1: DÜZENLE -->
+      <div id="tabEdit" class="tab-content active">
+        <section class="card">
+          <h2 class="card-title">Arka Plan (Yapay Zeka)</h2>
+          <button id="btnRemoveBg" class="btn btn-primary full-width" disabled>
+            🪄 Arka Planı Otomatik Temizle
+          </button>
+
+          <div class="color-swatches">
+            <button class="swatch active" data-bg="#FFFFFF" style="background:#FFFFFF" title="Saf Beyaz"></button>
+            <button class="swatch" data-bg="#F6F7F9" style="background:#F6F7F9" title="Kırık Beyaz"></button>
+            <button class="swatch" data-bg="#E9EEF5" style="background:#E9EEF5" title="Açık Gri"></button>
+            <button class="swatch" data-bg="#D8E8F8" style="background:#D8E8F8" title="Stüdyo Mavi"></button>
+            <button class="swatch swatch-orig" data-bg="original" title="Orijinal Arka Plan">Orijinal</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Gölge / Kenar Sıkılaştır</span>
+              <span id="valTighten">1.0 px</span>
+            </div>
+            <input id="sliderTighten" type="range" min="0" max="4" step="0.5" value="1" disabled />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>Kenar Yumuşatma</span>
+              <span id="valFeather">0.5 px</span>
+            </div>
+            <input id="sliderFeather" type="range" min="0" max="5" step="0.5" value="0.5" disabled />
+          </div>
+
+          <div class="brush-box">
+            <div class="brush-header">
+              <span>Fırça ile İnce Düzeltme</span>
+              <span id="valBrushSize">18 px</span>
+            </div>
+            <div class="btn-row">
+              <button id="btnBrushErase" class="btn btn-sm btn-secondary" disabled>🧽 Arka Plan Sil</button>
+              <button id="btnBrushRestore" class="btn btn-sm btn-secondary" disabled>🖌️ Geri Getir</button>
+              <button id="btnBrushOff" class="btn btn-sm btn-ghost hidden">Bitti</button>
+            </div>
+            <input id="sliderBrushSize" type="range" min="5" max="60" step="1" value="18" disabled />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Işık &amp; Renk</h2>
+          <div class="slider-group">
+            <div class="slider-header"><span>Parlaklık</span><span id="valBrightness">0</span></div>
+            <input id="sliderBrightness" type="range" min="-40" max="40" step="1" value="0" disabled />
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>Kontrast</span><span id="valContrast">0</span></div>
+            <input id="sliderContrast" type="range" min="-40" max="40" step="1" value="0" disabled />
+          </div>
+          <div class="slider-group">
+            <div class="slider-header"><span>Sıcaklık</span><span id="valWarmth">0</span></div>
+            <input id="sliderWarmth" type="range" min="-30" max="30" step="1" value="0" disabled />
+          </div>
+          <div class="btn-row">
+            <button id="btnAutoTone" class="btn btn-secondary btn-sm full-width" disabled>⚡ Oto Işık</button>
+            <button id="btnResetTone" class="btn btn-ghost btn-sm full-width" disabled>Sıfırla</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- SEKME 2: BİYOMETRİK KONTROL -->
+      <div id="tabCheck" class="tab-content">
+        <section class="card">
+          <h2 class="card-title">Biyometrik Uyumluluk Raporu</h2>
+          <button id="btnRunCheck" class="btn btn-secondary full-width" disabled>
+            🔍 Şimdi Yeniden Analiz Et
+          </button>
+          <ul id="checkList" class="check-list">
+            <li class="check-item info">
+              <span class="badge">ℹ️</span>
+              <div>
+                <strong>Fotoğraf Bekleniyor</strong>
+                <p>Çekim veya yükleme yaptığınızda otomatik analiz çalışacaktır.</p>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- SEKME 3: İNDİR & BASKI -->
+      <div id="tabPrint" class="tab-content">
+        <section class="card">
+          <h2 class="card-title">Tekli Dijital Çıktı &amp; Kalite</h2>
+          <div class="form-group">
+            <label for="dpiSelect">Çözünürlük (Baskı Kalitesi)</label>
+            <select id="dpiSelect">
+              <option value="600" selected>600 DPI — Ultra Net Baskı (Önerilen)</option>
+              <option value="300">300 DPI — Resmi Portal Standardı</option>
+            </select>
+          </div>
+          <p class="muted">E-Devlet, fotoğrafçı baskısı veya vize başvurusu için tam ölçüsünde çıktı.</p>
+          <div class="btn-row">
+            <button id="btnDownloadJpg" class="btn btn-primary full-width" disabled>⬇️ JPG İndir</button>
+            <button id="btnDownloadPng" class="btn btn-secondary full-width" disabled>⬇️ PNG İndir</button>
+          </div>
+          <button id="btnDownloadOrigExt" class="btn btn-secondary full-width" disabled>
+            🖼️ Kendi Uzantısında Kaydet (.JPG)
+          </button>
+          <button id="btnSaveProjectPrint" class="btn btn-ghost full-width" disabled title="Sonradan açıp düzenlemeye devam etmek için">
+            💾 Düzenlenebilir Proje Kaydet (.photoid)
+          </button>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">Çoklu Baskı Şablonu</h2>
+          <div class="two-col">
+            <div class="form-group">
+              <label for="paperSelect">Kağıt Boyutu</label>
+              <select id="paperSelect">
+                <option value="10x15">10 × 15 cm</option>
+                <option value="13x18">13 × 18 cm</option>
+                <option value="a4">A4 (21×29.7 cm)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="orientationSelect">Kağıt Yönü</label>
+              <select id="orientationSelect">
+                <option value="auto" selected>Otomatik (En Çok)</option>
+                <option value="portrait">Dikey</option>
+                <option value="landscape">Yatay</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="photoCountInput">Kağıttaki Fotoğraf Adedi</label>
+            <div class="count-row">
+              <input id="photoCountInput" type="number" min="1" max="60" value="4" />
+              <button type="button" class="btn btn-sm btn-secondary count-chip active-tool" data-count="auto">Maks</button>
+              <button type="button" class="btn btn-sm btn-secondary count-chip" data-count="2">2</button>
+              <button type="button" class="btn btn-sm btn-secondary count-chip" data-count="4">4</button>
+              <button type="button" class="btn btn-sm btn-secondary count-chip" data-count="6">6</button>
+              <button type="button" class="btn btn-sm btn-secondary count-chip" data-count="8">8</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="gapSelect">Fotoğraf Arası Boşluk</label>
+            <select id="gapSelect">
+              <option value="1">1 mm (Sıkı — Maksimum Adet)</option>
+              <option value="2">2 mm (Dar)</option>
+              <option value="3" selected>3 mm (Standart)</option>
+              <option value="5">5 mm (Geniş)</option>
+            </select>
+          </div>
+
+          <div class="toggle-row">
+            <label class="switch-label">
+              <input type="checkbox" id="chkCutMarks" checked />
+              <span>Kesim Çizgileri Ekle</span>
+            </label>
+          </div>
+
+          <div class="sheet-preview-box">
+            <canvas id="sheetPreviewCanvas"></canvas>
+            <div id="sheetMeta" class="sheet-meta">Kağıt düzeni önizlemesi</div>
+          </div>
+
+          <div class="btn-row">
+            <button id="btnDownloadSheet" class="btn btn-primary full-width" disabled>
+              🖼️ Şablon (JPG)
+            </button>
+            <button id="btnDownloadPdf" class="btn btn-secondary full-width" disabled>
+              📄 Baskı PDF
+            </button>
+          </div>
+          <button id="btnDownloadBundle" class="btn btn-accent full-width" disabled>
+            📦 Toplu İndir (ZIP Paket)
+          </button>
+          <button id="btnPrintSheet" class="btn btn-ghost full-width" disabled>
+            🖨️ Tarayıcıdan Yazdır
+          </button>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ÇIKIŞ ONAY PENCERESİ -->
+  <div id="closeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="closeModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-icon">🚪</div>
+        <div>
+          <h3 id="closeModalTitle">Uygulamadan Çıkılsın mı?</h3>
+          <p class="modal-desc">
+            PhotoID Studio'yu kapatmak istediğinizden emin misiniz? Kaydetmediğiniz düzenlemeler kaybolabilir.
+          </p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnModalSave" class="btn btn-secondary hidden">💾 Önce Proje Kaydet</button>
+        <button id="btnModalCancel" class="btn btn-ghost">Vazgeç</button>
+        <button id="btnModalConfirm" class="btn btn-danger">Evet, Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

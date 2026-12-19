@@ -1,0 +1,36 @@
+# Python / virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# PyInstaller & Inno Setup build outputs (distributed via GitHub Releases, not source git)
+build/
+dist/
+dist_onedir/
+dist_setup/
+*.log
+
+# Large ONNX weights (>100 MB GitHub push limit) downloaded via download_models.py
+models/rmbg14.onnx
+models/*.onnx.tmp
+models/isnet*.onnx
+models/birefnet*.onnx
+
+# Local runtime / Qt WebEngine caches & user profiles
+qt_cache/
+webview_cache/
+.app_profile/
+*.photoid
+
+# Compiled local helper launcher binary (rebuilt or provided via Releases)
+PhotoID Studio.exe
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
